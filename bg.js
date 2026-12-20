@@ -10,7 +10,7 @@ function boot() {
   try {
     renderer = new THREE.WebGLRenderer({
       canvas, antialias: true, alpha: false, depth: true, stencil: false,
-      powerPreference: TOUCH ? "low-power" : "high-performance"
+      powerPreference: "high-performance"
     });
   } catch (e) { dbg("no webgl: " + (e && e.message)); canvas.remove(); return; }
   dbg("gl: " + (renderer.capabilities.isWebGL2 ? "webgl2" : "webgl1"));
@@ -154,7 +154,7 @@ function boot() {
         gl_FragColor=vec4(max(col,0.),1.);
       }`
   });
-  new THREE.TextureLoader().load("./assets/ftap/cover.jpg?v=277", (tx) => {
+  new THREE.TextureLoader().load("./assets/ftap/cover.jpg?v=278", (tx) => {
     tx.colorSpace = THREE.NoColorSpace;
     tx.generateMipmaps = true;
     tx.minFilter = THREE.LinearMipmapLinearFilter;
@@ -214,7 +214,7 @@ function boot() {
   const rimR = new THREE.PointLight(0xffffff, 140, 40, 2); rimR.position.set(8, -5, -5); scene.add(rimR);
   const fill = new THREE.HemisphereLight(0xffffff, 0x1a1410, 0.42); scene.add(fill);
   const MD = "./assets/models/";
-  const V = "?v=277";
+  const V = "?v=278";
   const tl = new THREE.TextureLoader();
   const texCache = {}, allTex = [];
   const tex = (f, srgb, rep) => {
@@ -503,6 +503,7 @@ function boot() {
   function resize() {
     cssW = window.innerWidth || document.documentElement.clientWidth || 1;
     cssH = window.innerHeight || document.documentElement.clientHeight || 1;
+    if (TOUCH) { const cap = Math.max(0.6, Math.sqrt(1.2e6 / (cssW * cssH))); if (PR > cap) { PR = cap; renderer.setPixelRatio(PR); } }
     renderer.setSize(cssW, cssH, false);
     camera.aspect = cssW / cssH;
     camera.updateProjectionMatrix();
@@ -761,7 +762,7 @@ function boot() {
     U.uAcc.value.set(cur.acc[0] / 255, cur.acc[1] / 255, cur.acc[2] / 255);
   }
   const FPS = TOUCH ? 60 : 120;
-  const BG_EVERY = TOUCH ? 2 : 1;
+  const BG_EVERY = 1;
   const t0 = performance.now();
   const tOff = 30 + Math.random() * 30;
   let last = 0, lastSim = 0, frame = 0, running = false, raf = 0, fade = 0;
@@ -789,10 +790,10 @@ function boot() {
   function tick(now) {
     raf = 0;
     if (!running) return;
-    if (now - last >= 1000 / FPS - 1.5) {
+    if (now - last >= 700 / FPS) {
       const dt = Math.min(0.05, lastSim ? (now - lastSim) / 1000 : 1 / 60);
       last = now; lastSim = now; frame++;
-      measureWin();
+      if (!TOUCH || frame % 3 === 0) measureWin();
       if (frame % 24 === 0) readTheme();
       if (easeTheme(0.07) || frame < 3) applyTheme();
       mouse.lerp(mouseT, 0.08);
@@ -814,11 +815,12 @@ function boot() {
   function adapt(now) {
     if (prevNow) avg = avg * 0.95 + Math.min(100, now - prevNow) * 0.05;
     prevNow = now;
-    if (frame < 90 || PR <= 0.7) return;
-    if (avg > 24) {
+    const floor = TOUCH ? 0.6 : 0.7;
+    if (frame < 90 || PR <= floor) return;
+    if (avg > (TOUCH ? 19.5 : 24)) {
       if (!slowSince) slowSince = now;
       if (now - slowSince > 1500) {
-        PR = Math.max(0.7, PR - 0.25);
+        PR = Math.max(floor, PR - (TOUCH ? 0.15 : 0.25));
         renderer.setPixelRatio(PR);
         renderer.setSize(cssW, cssH, false);
         slowSince = 0; avg = 16; dbg("pixel ratio -> " + PR);

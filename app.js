@@ -1377,6 +1377,7 @@
     return slots;
   }
 
+  const SAV_CAS_T = !!window.__SAV_MOBILE_LAYOUT || !!(window.matchMedia && matchMedia("(hover: none)").matches);
   function savCasRun(snap) {
     const F = SAV_CAS, E = casEase;
     const panel = savCasPanel();
@@ -1483,7 +1484,10 @@
         r.x += ax * b; r.y += ay * b;
         return casGrow(r, (1 + F.lift * b) * (1 - F.press * (1 - e)));
       };
-      const tf = (r) => ({ left: r.x.toFixed(2) + "px", top: r.y.toFixed(2) + "px", width: Math.max(0, r.w).toFixed(2) + "px", height: Math.max(0, r.h).toFixed(2) + "px" });
+      const bw = Math.max(1, (to || from).w), bh = Math.max(1, (to || from).h);
+      const tf = SAV_CAS_T
+        ? (r) => ({ transform: "translate3d(" + r.x.toFixed(2) + "px," + r.y.toFixed(2) + "px,0) scale(" + (Math.max(0, r.w) / bw).toFixed(4) + "," + (Math.max(0, r.h) / bh).toFixed(4) + ")" })
+        : (r) => ({ left: r.x.toFixed(2) + "px", top: r.y.toFixed(2) + "px", width: Math.max(0, r.w).toFixed(2) + "px", height: Math.max(0, r.h).toFixed(2) + "px" });
 
       const N = Math.max(24, Math.round(dur * 60));
       const pk = [], ek = [], rk = [], sk = [], bk = [];
@@ -1545,7 +1549,7 @@
         const sh = mk("inset:0;width:100%;height:100%;opacity:0;background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 62%);", p);
         job.anims.push(sh.animate(sk, timing));
       }
-      const edge = mk("width:" + base.w + "px;height:" + base.h + "px;border:1px solid " + accent + ";border-radius:" + lookA.rad + ";opacity:0;" + (big ? "z-index:0;" : "z-index:2;"));
+      const edge = mk("width:" + base.w + "px;height:" + base.h + "px;border:1px solid " + accent + ";border-radius:" + lookA.rad + ";opacity:0;" + (SAV_CAS_T ? "transform-origin:0 0;will-change:transform,opacity;" : "") + (big ? "z-index:0;" : "z-index:2;"));
       job.anims.push(edge.animate(ek, timing));
 
       if (s.cover && s.target) {
