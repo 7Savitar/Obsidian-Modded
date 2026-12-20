@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SAVITAR</title>
+<script>
+(function () {
+  try {
+    var m = document.querySelector('meta[name="viewport"]');
+    var small = Math.min(screen.width || 9999, screen.height || 9999) < 820;
+    if (m && small) {
+      m.setAttribute('content', 'width=760, viewport-fit=cover');
+      window.__SAV_MOBILE_LAYOUT = true;
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="./assets/favicon.png?v=277" sizes="any" />
+<link rel="icon" href="./assets/favicon.ico?v=277" sizes="16x16 32x32 48x48" />
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=277" />
+<link rel="stylesheet" href="./style.css?v=277" />
+<script src="./obsidian.js?v=277"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+
+  <main class="stage">
+    <div class="window-shell" id="windowShell">
+      <div class="window-fit" id="windowFit">
+        <obsidian-widget
+          title="SAVITAR"
+          footer="SAVITAR  |  v5.649"
+          icon="./assets/pt/icon_small.png"
+          width="720"
+          height="712"
+          ui-data-src="./ui-data.json?v=277">
+        </obsidian-widget>
+      </div>
+    </div>
+
+  </main>
+
+
+  <script type="module" src="./bg.js?v=277"></script>
+  <script src="./app.js?v=277"></script>
+  <script src="./settings.js?v=277"></script>
+  <script src="./ai-chat.js?v=277"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
